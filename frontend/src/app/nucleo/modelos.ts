@@ -15,8 +15,11 @@ export interface FamiliaResumo {
   nis_mascarado?: string | null;
   situacao: 'ativa' | 'inativa';
   total_membros: number;
+  endereco: string;
   recebeu_no_mes: boolean;
   data_ultima_entrega: string | null;
+  hora_ultima_entrega?: string | null;
+  registrada_por?: string | null;
 }
 
 export interface Membro {
@@ -27,7 +30,6 @@ export interface Membro {
 }
 
 export interface FamiliaFicha extends FamiliaResumo {
-  endereco: string;
   membros: Membro[];
 }
 

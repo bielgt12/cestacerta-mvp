@@ -39,3 +39,11 @@ def test_somente_digitos_remove_pontuacao():
 def test_mes_referencia_e_o_primeiro_dia_do_mes_no_horario_de_brasilia():
     momento = datetime(2027, 3, 31, 23, 30, tzinfo=FUSO_HORARIO)
     assert mes_referencia(momento).isoformat() == "2027-03-01"
+
+
+def test_url_do_banco_da_nuvem_usa_driver_psycopg():
+    from app.config import normalizar_url_banco
+
+    assert normalizar_url_banco("postgres://u:s@host/db") == "postgresql+psycopg://u:s@host/db"
+    assert normalizar_url_banco("postgresql://u:s@host/db") == "postgresql+psycopg://u:s@host/db"
+    assert normalizar_url_banco("sqlite:///./x.db") == "sqlite:///./x.db"

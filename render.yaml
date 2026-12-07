@@ -1,0 +1,74 @@
+# Infraestrutura como código do CestaCerta no Render (plano gratuito).
+# Render → New → Blueprint → escolha este repositório: os três recursos são criados juntos.
+
+databases:
+  - name: cestacerta-db
+    plan: free
+    databaseName: cestacerta
+    user: cestacerta
+
+services:
+  # API FastAPI
+  - type: web
+    name: cestacerta-api
+    runtime: python
+    plan: free
+    region: virginia
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # Cria as tabelas e a administradora (e os dados fictícios, se ativados) antes de subir a API.
+    startCommand: python -m app.seed; uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /saude
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: AMBIENTE
+        value: producao
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cestacerta-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRA_HORAS
+        value: "8"
+      - key: CORS_ORIGEM
+        value: https://cestacerta.onrender.com
+      - key: ADMIN_NOME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_SENHA
+        sync: false
+      - key: CARREGAR_DADOS_DEMO
+        value: "1"
+      - key: DEMO_SENHA_VOLUNTARIAS
+        sync: false
+
+  # PWA Angular (site estático)
+  - type: web
+    name: cestacerta
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist/cestacerta/browser
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cestacerta-api.onrender.com; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()

@@ -16,6 +16,20 @@ def test_registra_entrega_e_atualiza_status_da_familia(
     assert ficha.json()["recebeu_no_mes"] is True
 
 
+def test_ficha_mostra_quem_registrou_e_horario_da_ultima_entrega(
+    cliente, cabecalho_voluntaria, familia_maria
+):
+    """Ajuste da rodada 1: o aviso "Já recebeu" informa quem entregou e a que horas."""
+    entrega = cliente.post(
+        "/entregas", headers=cabecalho_voluntaria, json={"id_familia": familia_maria.id_familia}
+    ).json()
+
+    ficha = cliente.get(f"/familias/{familia_maria.id_familia}", headers=cabecalho_voluntaria)
+    corpo = ficha.json()
+    assert corpo["registrada_por"] == "Rosângela"
+    assert corpo["hora_ultima_entrega"] == entrega["hora_entrega"]
+
+
 def test_segunda_entrega_no_mes_retorna_409_com_data_anterior(
     cliente, cabecalho_voluntaria, familia_maria
 ):

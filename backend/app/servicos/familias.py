@@ -16,6 +16,7 @@ from app.schemas import (
 from app.utils import (
     agora_local,
     formatar_data,
+    formatar_hora,
     mascarar_cpf,
     mascarar_nis,
     mes_referencia,
@@ -54,11 +55,16 @@ def cadastrar(sessao: Session, dados: FamiliaCriar) -> Familia:
     return familia
 
 
-def _situacao_do_mes(familia: Familia, ultima: Entrega | None) -> tuple[bool, str | None]:
+def _situacao_do_mes(ultima: Entrega | None) -> dict:
+    """Situação da família no mês atual e dados da última entrega."""
     if ultima is None:
-        return False, None
-    recebeu = ultima.mes_referencia == mes_referencia(agora_local())
-    return recebeu, formatar_data(ultima.data_entrega)
+        return {"recebeu_no_mes": False, "data_ultima_entrega": None}
+    return {
+        "recebeu_no_mes": ultima.mes_referencia == mes_referencia(agora_local()),
+        "data_ultima_entrega": formatar_data(ultima.data_entrega),
+        "hora_ultima_entrega": formatar_hora(ultima.data_entrega),
+        "registrada_por": ultima.usuario.nome if ultima.usuario else None,
+    }
 
 
 def _total_membros(familia: Familia) -> int:
@@ -67,7 +73,6 @@ def _total_membros(familia: Familia) -> int:
 
 
 def montar_resumo(familia: Familia, ultima: Entrega | None) -> FamiliaResumo:
-    recebeu, data_ultima = _situacao_do_mes(familia, ultima)
     return FamiliaResumo(
         id_familia=familia.id_familia,
         nome_responsavel=familia.nome_responsavel,
@@ -75,8 +80,8 @@ def montar_resumo(familia: Familia, ultima: Entrega | None) -> FamiliaResumo:
         nis_mascarado=mascarar_nis(familia.nis),
         situacao=familia.situacao,
         total_membros=_total_membros(familia),
-        recebeu_no_mes=recebeu,
-        data_ultima_entrega=data_ultima,
+        endereco=familia.endereco,
+        **_situacao_do_mes(ultima),
     )
 
 
@@ -104,7 +109,6 @@ def obter_ficha(sessao: Session, id_familia: int) -> FamiliaFicha:
     resumo = montar_resumo(familia, ultima)
     return FamiliaFicha(
         **resumo.model_dump(),
-        endereco=familia.endereco,
         membros=[MembroSaida.model_validate(m) for m in familia.membros],
     )
 
@@ -115,7 +119,6 @@ def dados_para_sincronizacao(sessao: Session) -> list[FamiliaSincronizacao]:
     ultimas = repositorios.ultimas_entregas(sessao, [f.id_familia for f in familias])
     resultado = []
     for familia in familias:
-        recebeu, data_ultima = _situacao_do_mes(familia, ultimas.get(familia.id_familia))
         resultado.append(
             FamiliaSincronizacao(
                 id_familia=familia.id_familia,
@@ -125,8 +128,8 @@ def dados_para_sincronizacao(sessao: Session) -> list[FamiliaSincronizacao]:
                 nis_resumo=resumo_documento(familia.nis),
                 situacao=familia.situacao,
                 total_membros=_total_membros(familia),
-                recebeu_no_mes=recebeu,
-                data_ultima_entrega=data_ultima,
+                endereco=familia.endereco,
+                **_situacao_do_mes(ultimas.get(familia.id_familia)),
             )
         )
     return resultado

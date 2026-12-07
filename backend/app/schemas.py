@@ -151,12 +151,15 @@ class FamiliaResumo(BaseModel):
     nis_mascarado: str | None
     situacao: str
     total_membros: int
+    endereco: str
     recebeu_no_mes: bool
     data_ultima_entrega: str | None
+    # Ajuste da rodada 1 de validação: o aviso "Já recebeu" mostra quem entregou e a que horas.
+    hora_ultima_entrega: str | None = None
+    registrada_por: str | None = None
 
 
 class FamiliaFicha(FamiliaResumo):
-    endereco: str
     membros: list[MembroSaida]
 
 
@@ -170,8 +173,11 @@ class FamiliaSincronizacao(BaseModel):
     nis_resumo: str | None
     situacao: str
     total_membros: int
+    endereco: str
     recebeu_no_mes: bool
     data_ultima_entrega: str | None
+    hora_ultima_entrega: str | None = None
+    registrada_por: str | None = None
 
 
 # ---------- Entregas ----------
