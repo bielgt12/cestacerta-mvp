@@ -75,6 +75,7 @@ import { SessaoService } from '../nucleo/sessao.service';
                 <span class="info">
                   <span class="nome">{{ familia.nome_responsavel }}</span>
                   <span class="doc">{{ familia.cpf_mascarado ? 'CPF ' + familia.cpf_mascarado : 'NIS ' + (familia.nis_mascarado ?? '') }}</span>
+                  <span class="doc">{{ familia.endereco }}</span>
                   @if (familia.situacao === 'inativa') {
                     <span class="chip chip-nao"><app-icone nome="alerta" [tamanho]="15" /> Cadastro inativo</span>
                   } @else if (familia.recebeu_no_mes) {

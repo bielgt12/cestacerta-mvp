@@ -69,6 +69,8 @@ def test_busca_por_nome(cliente, cabecalho_voluntaria, familia_maria):
     resultados = resposta.json()
     assert [r["nome_responsavel"] for r in resultados] == ["Maria da Silva Souza"]
     assert resultados[0]["cpf_mascarado"] == "***.982.247-**"
+    # Ajuste da rodada 1: o endereço aparece na busca para diferenciar nomes parecidos.
+    assert resultados[0]["endereco"] == "Rua Fictícia, 100 - Jardim Esperança"
 
 
 def test_busca_por_cpf_completo(cliente, cabecalho_voluntaria, familia_maria):

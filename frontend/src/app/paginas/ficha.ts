@@ -52,7 +52,7 @@ function dataHora(data = new Date()) {
               <div><strong>Cadastro inativo</strong><small>Esta família não pode receber entregas.</small></div></div>
           } @else if (f.recebeu_no_mes) {
             <div class="status status-nao"><app-icone nome="alerta" [tamanho]="30" />
-              <div><strong>Já recebeu este mês</strong><small>Última entrega em {{ f.data_ultima_entrega }}.</small></div></div>
+              <div><strong>Já recebeu este mês</strong><small>Entregue em {{ f.data_ultima_entrega }}{{ f.hora_ultima_entrega ? ', às ' + f.hora_ultima_entrega : '' }}{{ f.registrada_por ? ', por ' + f.registrada_por : '' }}. Não entregue outra cesta.</small></div></div>
           } @else {
             <div class="status status-ok"><app-icone nome="ok" [tamanho]="30" />
               <div><strong>Apta a receber em {{ mes }}</strong><small>Nenhuma entrega registrada neste mês.</small></div></div>
@@ -62,10 +62,16 @@ function dataHora(data = new Date()) {
           }
         </section>
 
-        <button class="btn btn-primario mt" type="button" [disabled]="f.situacao === 'inativa'"
-                (click)="confirmando.set(true)">
-          <app-icone nome="cesta" /> Registrar entrega
-        </button>
+        @if (f.recebeu_no_mes) {
+          <button class="btn btn-primario mt" type="button" disabled>
+            <app-icone nome="alerta" /> Entrega já feita este mês
+          </button>
+        } @else {
+          <button class="btn btn-primario mt" type="button" [disabled]="f.situacao === 'inativa'"
+                  (click)="confirmando.set(true)">
+            <app-icone nome="cesta" /> Registrar entrega
+          </button>
+        }
 
         @if (confirmando()) {
           <div class="veu" (click)="confirmando.set(false)"></div>

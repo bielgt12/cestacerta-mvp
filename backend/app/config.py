@@ -22,9 +22,18 @@ class Configuracoes:
         return self.ambiente == "producao"
 
 
+def normalizar_url_banco(url: str) -> str:
+    """Provedores de nuvem (ex.: Render) entregam postgres:// ou postgresql://;
+    o SQLAlchemy precisa do nome do driver psycopg 3."""
+    for prefixo in ("postgres://", "postgresql://"):
+        if url.startswith(prefixo):
+            return "postgresql+psycopg://" + url[len(prefixo):]
+    return url
+
+
 def carregar_configuracoes() -> Configuracoes:
     config = Configuracoes(
-        database_url=os.getenv("DATABASE_URL", "sqlite:///./cestacerta.db"),
+        database_url=normalizar_url_banco(os.getenv("DATABASE_URL", "sqlite:///./cestacerta.db")),
         jwt_secret=os.getenv("JWT_SECRET") or CHAVE_DESENVOLVIMENTO,
         jwt_expira_horas=int(os.getenv("JWT_EXPIRA_HORAS", "8")),
         cors_origem=[
